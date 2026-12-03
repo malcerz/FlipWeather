@@ -11,13 +11,20 @@ public class ClockWidget extends AppWidgetProvider {
  static void render(Context c,AppWidgetManager m,int id,Bundle o){
  RemoteViews v=new RemoteViews(c.getPackageName(),Store.light(c)?R.layout.widget_light:R.layout.widget_dark);
  float width=o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,300),height=o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,185);if(width<=0)width=300;if(height<=0)height=185;
- float scale=Math.max(.48f,Math.min(width/300f,height/185f));
- size(v,R.id.hours,96*scale);size(v,R.id.minutes,96*scale);size(v,R.id.date,13*scale);size(v,R.id.city,15*scale);size(v,R.id.description,14*scale);size(v,R.id.temperature,29*scale);size(v,R.id.range,16*scale);
+ float scale=Math.max(.35f,Math.min(width/300f,height/185f));
+ if(android.os.Build.VERSION.SDK_INT>=31){dim(v,R.id.content,300*scale,185*scale);dim(v,R.id.clock_row,300*scale,132*scale);dim(v,R.id.info,300*scale,53*scale);dim(v,R.id.clock_gap,16*scale,1);dim(v,R.id.weather_icon,106*scale,78*scale);v.setViewLayoutMargin(R.id.weather_icon,RemoteViews.MARGIN_TOP,79*scale,TypedValue.COMPLEX_UNIT_DIP);}
+ android.graphics.Bitmap plate=Plate.render(Store.light(c));v.setImageViewBitmap(R.id.plate_hours,plate);v.setImageViewBitmap(R.id.plate_minutes,plate);
+ size(v,R.id.hours,103*scale);size(v,R.id.minutes,103*scale);size(v,R.id.date,13*scale);size(v,R.id.city,15*scale);size(v,R.id.description,14*scale);size(v,R.id.temperature,29*scale);size(v,R.id.range,16*scale);
  SharedPreferences p=Store.p(c);String city=Store.city(c);v.setTextViewText(R.id.city,city);
  if(city.equals(p.getString("weatherCity",""))&&Store.provider(c).equals(p.getString("weatherProvider","open"))){int code=p.getInt("code",0);String desc=Weather.description(code);if(p.getBoolean("error",false)||System.currentTimeMillis()-p.getLong("updated",0)>3*3600000L)desc+=" • stare";v.setTextViewText(R.id.description,desc);v.setTextViewText(R.id.temperature,p.getString("now","—°"));v.setTextViewText(R.id.range,p.getString("range","—/—"));if(code>=0)v.setImageViewBitmap(R.id.weather_icon,WeatherIcon.render(code,p.getBoolean("day",true)));else v.setImageViewResource(R.id.weather_icon,0);}
  else{v.setTextViewText(R.id.description,p.getBoolean("error",false)?"Brak danych pogody":"Pobieranie pogody…");v.setTextViewText(R.id.temperature,"—°");v.setTextViewText(R.id.range,"—/—");v.setImageViewResource(R.id.weather_icon,0);}
- v.setOnClickPendingIntent(R.id.root,PendingIntent.getActivity(c,id,new Intent(c,SettingsActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));m.updateAppWidget(id,v);
+ PendingIntent forecast=PendingIntent.getActivity(c,id,new Intent(c,ForecastActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+ for(int view:new int[]{R.id.weather_icon,R.id.city,R.id.description,R.id.temperature,R.id.range,R.id.root})v.setOnClickPendingIntent(view,forecast);
+ PendingIntent clock=PendingIntent.getActivity(c,id,new Intent(c,ShortcutActivity.class).setAction("pl.flipweather.CLOCK"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+ v.setOnClickPendingIntent(R.id.hours,clock);v.setOnClickPendingIntent(R.id.minutes,clock);
+ v.setOnClickPendingIntent(R.id.date,PendingIntent.getActivity(c,id,new Intent(c,ShortcutActivity.class).setAction("pl.flipweather.CALENDAR"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));m.updateAppWidget(id,v);
  }
+ private static void dim(RemoteViews v,int id,float w,float h){v.setViewLayoutWidth(id,w,TypedValue.COMPLEX_UNIT_DIP);v.setViewLayoutHeight(id,h,TypedValue.COMPLEX_UNIT_DIP);}
  private static void size(RemoteViews v,int id,float dp){v.setTextViewTextSize(id,TypedValue.COMPLEX_UNIT_DIP,dp);}
  @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,m,id,m.getAppWidgetOptions(id));WeatherWorker.schedule(c);WeatherWorker.refresh(c);}
  @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle o){render(c,m,id,o);}

@@ -15,6 +15,7 @@ final class IcmWeatherProvider implements WeatherProvider {
  boolean partialDay;
  IcmWeatherProvider(Context c){context=c.getApplicationContext();}
  static String locationKey(double lat,double lon){return Double.toString(lat)+","+Double.toString(lon);}
+ JSONObject forecast(double lat,double lon)throws Exception{read(lat,lon);synchronized(IcmWeatherProvider.class){SharedPreferences p=cache();if(!locationKey(lat,lon).equals(p.getString("location","")))throw new IOException("Brak prognozy");return new JSONObject(p.getString("forecast","{}"));}}
  private SharedPreferences cache(){return context.getSharedPreferences("icm_cache",Context.MODE_PRIVATE);}
  private static JSONObject request(String url,JSONObject body)throws Exception {
   HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
