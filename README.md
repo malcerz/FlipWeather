@@ -1,4 +1,4 @@
-# Flip Weather 0.3.0
+# Flip Weather 0.4.0
 
 **[Download APK – Releases](https://github.com/malcerz/FlipWeather/releases)**
 
@@ -16,7 +16,10 @@ Niezależna aplikacja Android (8.0+) z widżetem inspirowanym zegarem klapkowym.
 
 ## Budowa
 Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. Polecenie: `gradle :app:assembleRelease`.
-Workflow Android APK publikuje prerelease v0.3.0 po weryfikacji podpisu deweloperskiego. Wymaga KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Lokalny build bez klucza używa debug.
+Workflow Android APK publikuje prerelease v0.4.0 po weryfikacji podpisu deweloperskiego. Wymaga KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Lokalny build bez klucza używa debug.
 
 ## Testy
 Sprawdź Nova Launcher, zmianę rozmiaru, oba motywy, zmianę minuty i północy, wyszukiwanie miasta, GPS, temperaturę, tryb offline i restart telefonu. Brak animacji mechanicznego przewracania klapek.
+
+### 0.4.0
+Większy zegar dopasowany do wymiarów Nova Launcher, suwak skali 80–140%, ciemny ekran prognozy z wykresami dobowymi, godzinowymi, zachmurzeniem, opadami, wiatrem, wilgotnością, temperaturą odczuwalną i widzialnością. UV jeśli dostawca udostępnia dane. Bez radaru i reklam.
