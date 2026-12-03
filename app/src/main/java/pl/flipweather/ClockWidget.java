@@ -25,19 +25,19 @@ public class ClockWidget extends AppWidgetProvider {
   }
  }
  // The reference occupies ~72% of the display in a full-width Nova slot.
- float desired=Math.min(screenWidth*.72f,width*.80f);
+ float desired=Math.min(screenWidth*.72f,width*.98f);
  float scale=Math.max(.25f,Math.min(desired/300f,height/185f));
  // Some Nova versions supply conservative size hints. Permit a user adjustment.
  float zoom=Store.p(c).getInt("widget_zoom",100)/100f;
  scale=Math.min(scale*zoom,Math.min(Math.min(width,screenWidth)/300f,height/185f));
- if(android.os.Build.VERSION.SDK_INT>=31){dim(v,R.id.content,300*scale,185*scale);dim(v,R.id.clock_row,300*scale,132*scale);dim(v,R.id.info,300*scale,53*scale);dim(v,R.id.clock_gap,16*scale,1);dim(v,R.id.weather_icon,106*scale,78*scale);v.setViewLayoutMargin(R.id.weather_icon,RemoteViews.MARGIN_TOP,79*scale,TypedValue.COMPLEX_UNIT_DIP);}
+ if(android.os.Build.VERSION.SDK_INT>=31){dim(v,R.id.content,300*scale,185*scale);dim(v,R.id.clock_row,300*scale,132*scale);dim(v,R.id.info,300*scale,53*scale);dim(v,R.id.clock_gap,16*scale,1);dim(v,R.id.weather_icon,106*scale,78*scale);v.setViewLayoutMargin(R.id.weather_icon,RemoteViews.MARGIN_TOP,93*scale,TypedValue.COMPLEX_UNIT_DIP);}
  android.graphics.Bitmap plate=Plate.render(Store.light(c));v.setImageViewBitmap(R.id.plate_hours,plate);v.setImageViewBitmap(R.id.plate_minutes,plate);
  size(v,R.id.hours,99*scale);size(v,R.id.minutes,99*scale);size(v,R.id.date,13*scale);size(v,R.id.city,15*scale);size(v,R.id.description,14*scale);size(v,R.id.temperature,29*scale);size(v,R.id.range,16*scale);
  SharedPreferences p=Store.p(c);String city=Store.city(c);v.setTextViewText(R.id.city,city);
- if(city.equals(p.getString("weatherCity",""))&&Store.provider(c).equals(p.getString("weatherProvider","open"))){int code=p.getInt("code",0);String desc=Weather.description(code);if(p.getBoolean("error",false)||System.currentTimeMillis()-p.getLong("updated",0)>3*3600000L)desc+=" • stare";v.setTextViewText(R.id.description,desc);v.setTextViewText(R.id.temperature,p.getString("now","—°"));v.setTextViewText(R.id.range,p.getString("range","—/—"));if(code>=0)v.setImageViewBitmap(R.id.weather_icon,WeatherIcon.render(code,p.getBoolean("day",true)));else v.setImageViewResource(R.id.weather_icon,0);}
+ if(city.equals(p.getString("weatherCity",""))&&Store.provider(c).equals(p.getString("weatherProvider","open"))){int code=p.getInt("code",0);String desc=Weather.description(code);if(p.getBoolean("error",false)||System.currentTimeMillis()-p.getLong("updated",0)>3*3600000L)desc+=" • stare";v.setTextViewText(R.id.description,desc);v.setTextViewText(R.id.temperature,p.getString("now","—°"));v.setTextViewText(R.id.range,p.getString("range","—/—"));if(code>=0)v.setImageViewBitmap(R.id.weather_icon,WeatherIcon.render(c,code,p.getBoolean("day",true)));else v.setImageViewResource(R.id.weather_icon,0);}
  else{v.setTextViewText(R.id.description,p.getBoolean("error",false)?"Brak danych pogody":"Pobieranie pogody…");v.setTextViewText(R.id.temperature,"—°");v.setTextViewText(R.id.range,"—/—");v.setImageViewResource(R.id.weather_icon,0);}
  PendingIntent forecast=PendingIntent.getActivity(c,id,new Intent(c,ForecastActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
- for(int view:new int[]{R.id.weather_icon,R.id.city,R.id.description,R.id.temperature,R.id.range,R.id.root})v.setOnClickPendingIntent(view,forecast);
+ for(int view:new int[]{R.id.weather_icon,R.id.city,R.id.description,R.id.temperature,R.id.range,R.id.content})v.setOnClickPendingIntent(view,forecast);
  PendingIntent clock=PendingIntent.getActivity(c,id,new Intent(c,ShortcutActivity.class).setAction("pl.flipweather.CLOCK"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
  v.setOnClickPendingIntent(R.id.hours,clock);v.setOnClickPendingIntent(R.id.minutes,clock);
  v.setOnClickPendingIntent(R.id.date,PendingIntent.getActivity(c,id,new Intent(c,ShortcutActivity.class).setAction("pl.flipweather.CALENDAR"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));m.updateAppWidget(id,v);

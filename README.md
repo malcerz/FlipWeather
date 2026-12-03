@@ -1,4 +1,4 @@
-# Flip Weather 0.4.0
+# Flip Weather 0.5.0
 
 **[Download APK – Releases](https://github.com/malcerz/FlipWeather/releases)**
 
@@ -16,10 +16,24 @@ Niezależna aplikacja Android (8.0+) z widżetem inspirowanym zegarem klapkowym.
 
 ## Budowa
 Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. Polecenie: `gradle :app:assembleRelease`.
-Workflow Android APK publikuje prerelease v0.4.0 po weryfikacji podpisu deweloperskiego. Wymaga KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Lokalny build bez klucza używa debug.
+Workflow Android APK publikuje prerelease v0.5.0 po weryfikacji podpisu deweloperskiego. Wymaga KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Lokalny build bez klucza używa debug.
 
 ## Testy
 Sprawdź Nova Launcher, zmianę rozmiaru, oba motywy, zmianę minuty i północy, wyszukiwanie miasta, GPS, temperaturę, tryb offline i restart telefonu. Brak animacji mechanicznego przewracania klapek.
 
-### 0.4.0
+### 0.5.0
 Większy zegar dopasowany do wymiarów Nova Launcher, suwak skali 80–140%, ciemny ekran prognozy z wykresami dobowymi, godzinowymi, zachmurzeniem, opadami, wiatrem, wilgotnością, temperaturą odczuwalną i widzialnością. UV jeśli dostawca udostępnia dane. Bez radaru i reklam.
+
+### 0.5.0
+Środek widocznej ikony pogody na dolnej krawędzi klapek. Mniejsze minimalne wymiary widżetu; po aktualizacji zmień rozmiar istniejącego widżetu ręcznie w launcherze. Domyślna siatka 4×2 pozostaje, ostateczny rozmiar zależy od launchera.
+
+## Grafiki pogodowe
+Oxygen weather icons – copyright KDE / Oxygen Team.
+SPDX-License-Identifier: LGPL-3.0-or-later
+Copyright 2007 Nuno Pinheiro, David Vignoni, David Miller, Johann Ollivier Lapeyre, Kenneth Wimer, Riccardo Iaconelli.
+Official project: https://develop.kde.org/frameworks/oxygen-icons/
+Original unmodified PNG assets: https://github.com/pasnox/oxygen-icons-png/tree/d16e14c577b20c8baf7fead0fb92d27f8a797112/oxygen/128x128/status
+Upstream source: https://github.com/KDE/oxygen-icons
+The exact PNG files are included in app/src/main/res/drawable-nodpi. Their names are prefixed wx_. Transparent margins are cropped at runtime only. Source and APK build instructions are available at https://github.com/malcerz/FlipWeather.
+
+Pełna licencja: [LICENSE.txt](app/src/main/assets/oxygen/LICENSE.txt).

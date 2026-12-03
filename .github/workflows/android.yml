@@ -53,17 +53,17 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk FlipWeather-0.4.0.apk
+          cp app/build/outputs/apk/release/app-release.apk FlipWeather-0.5.0.apk
           EXPECTED="$(keytool -exportcert -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | sha256sum | awk '{print $1}')"
-          ACTUAL="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs FlipWeather-0.4.0.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          ACTUAL="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs FlipWeather-0.5.0.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           test "$EXPECTED" = "$ACTUAL"
       - uses: actions/upload-artifact@v4
         with:
           name: FlipWeather-APK
-          path: FlipWeather-0.4.0.apk
+          path: FlipWeather-0.5.0.apk
       - name: Publish test release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.4.0 >/dev/null 2>&1 || gh release create v0.4.0 --target "$GITHUB_SHA" --title 'Flip Weather 0.4.0' --notes 'Większy widżet z regulacją skali, ciemny panel prognozy i wykresy.' --prerelease
-          gh release upload v0.4.0 FlipWeather-0.4.0.apk --clobber
+          gh release view v0.5.0 >/dev/null 2>&1 || gh release create v0.5.0 --target "$GITHUB_SHA" --title 'Flip Weather 0.5.0' --notes 'Ikony Oxygen, wycentrowana pogoda na dolnej krawędzi klapek, mniejszy minimalny obszar widżetu.' --prerelease
+          gh release upload v0.5.0 FlipWeather-0.5.0.apk --clobber
