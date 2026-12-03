@@ -1,4 +1,4 @@
-# Flip Weather 0.5.0
+# Flip Weather 0.6.0
 
 **[Download APK – Releases](https://github.com/malcerz/FlipWeather/releases)**
 
@@ -16,12 +16,12 @@ Niezależna aplikacja Android (8.0+) z widżetem inspirowanym zegarem klapkowym.
 
 ## Budowa
 Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. Polecenie: `gradle :app:assembleRelease`.
-Workflow Android APK publikuje prerelease v0.5.0 po weryfikacji podpisu deweloperskiego. Wymaga KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Lokalny build bez klucza używa debug.
+Workflow Android APK publikuje prerelease na podstawie versionName (np. v0.6.0) po weryfikacji podpisu deweloperskiego. Wymaga KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Lokalny build bez klucza używa debug.
 
 ## Testy
 Sprawdź Nova Launcher, zmianę rozmiaru, oba motywy, zmianę minuty i północy, wyszukiwanie miasta, GPS, temperaturę, tryb offline i restart telefonu. Brak animacji mechanicznego przewracania klapek.
 
-### 0.5.0
+### 0.4.0
 Większy zegar dopasowany do wymiarów Nova Launcher, suwak skali 80–140%, ciemny ekran prognozy z wykresami dobowymi, godzinowymi, zachmurzeniem, opadami, wiatrem, wilgotnością, temperaturą odczuwalną i widzialnością. UV jeśli dostawca udostępnia dane. Bez radaru i reklam.
 
 ### 0.5.0
@@ -37,3 +37,10 @@ Upstream source: https://github.com/KDE/oxygen-icons
 The exact PNG files are included in app/src/main/res/drawable-nodpi. Their names are prefixed wx_. Transparent margins are cropped at runtime only. Source and APK build instructions are available at https://github.com/malcerz/FlipWeather.
 
 Pełna licencja: [LICENSE.txt](app/src/main/assets/oxygen/LICENSE.txt).
+
+## Automatyczne aktualizacje (od 0.6.0)
+- W ustawieniach wybierz **Aktualizacje aplikacji (GitHub)** albo strzałkę ↑ na ekranie prognozy.
+- Automatyczne sprawdzanie domyślnie aktywne: WorkManager co około 12 godzin oraz przy otwarciu aplikacji, jeśli od ostatniego sprawdzenia minęło 6 godzin. Android może opóźniać zadania. Powiadomienia wymagają zgody Androida 13+.
+- Aktualizator wybiera najwyższą liczbową wersję x.y.z z opublikowanym APK, również prerelease. Pomija wersje robocze, starsze i wydania bez APK. Bez tokenu GitHub.
+- Dotknij Pobierz i zainstaluj. Aplikacja weryfikuje rozmiar, SHA-256 jeśli udostępnia GitHub, identyfikator pakietu, wersję i certyfikat podpisu. Android wymaga zezwolenia na instalację z tego źródła oraz potwierdzenia aktualizacji. Bez roota i bez Shizuku.
+- Aby publikować kolejne aktualizacje, zwiększ versionCode i versionName w app/build.gradle; workflow sam wyznaczy nazwę APK i tag. Nie zastępuj już opublikowanych wersji. Podpis musi pozostać ten sam.

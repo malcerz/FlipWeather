@@ -21,10 +21,10 @@ public class ForecastActivity extends Activity {
  if(Build.VERSION.SDK_INT>=35){root.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());root.setPadding(dp(16)+a.left,dp(16)+a.top,dp(16)+a.right,dp(16)+a.bottom);return i;});root.requestApplyInsets();}
  LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.CENTER_VERTICAL);root.addView(tools);
  title=new TextView(this);title.setText(Store.city(this));title.setTextSize(22);title.setTextColor(0xFFFFFFFF);title.setTypeface(null,1);tools.addView(title,new LinearLayout.LayoutParams(0,-2,1));
- action(tools,"↻",v->load());action(tools,"⚙",v->startActivity(new Intent(this,SettingsActivity.class)));
+ action(tools,"↑",v->startActivity(new Intent(this,UpdateActivity.class)));action(tools,"↻",v->load());action(tools,"⚙",v->startActivity(new Intent(this,SettingsActivity.class)));
  status=label(root,"",14,false);body=new LinearLayout(this);body.setOrientation(1);root.addView(body);
  }
- @Override protected void onResume(){super.onResume();load();}
+ @Override protected void onResume(){super.onResume();UpdateWorker.kick(this);UpdatePermission.offer(this);load();}
  private TextView label(LinearLayout parent,String text,int size,boolean bold){TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setTextColor(0xFFE5ECE8);if(bold)v.setTypeface(null,1);v.setPadding(0,dp(5),0,dp(5));parent.addView(v);return v;}
  private void load(){int token=++generation;String provider=Store.provider(this),city=Store.city(this);double lat=Store.lat(this),lon=Store.lon(this);boolean icm="icm".equals(provider);title.setText(city);status.setText("Pobieranie: "+city+" • "+(icm?"ICM UM4_60":"Open-Meteo"));body.removeAllViews();
  io.execute(()->{try{
@@ -37,7 +37,7 @@ public class ForecastActivity extends Activity {
  final boolean offline=cached;runOnUiThread(()->{if(isDestroyed()||generation!=token)return;status.setText(city+" • "+(icm?"ICM UM4_60":"Open-Meteo")+(offline?" • dane zapisane":""));show(hours,zone,icm,lat,lon);});
  }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()&&generation==token)status.setText("Brak prognozy: "+e.getClass().getSimpleName());});}});}
  private GradientDrawable rounded(int color,int r){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(r));return d;}
- private void action(LinearLayout parent,String text,View.OnClickListener listener){TextView v=new TextView(this);v.setText(text);v.setTextColor(0xFFE5ECE8);v.setTextSize(26);v.setGravity(Gravity.CENTER);parent.addView(v,new LinearLayout.LayoutParams(dp(46),dp(44)));v.setContentDescription(text.equals("↻")?"Odśwież":"Ustawienia");v.setOnClickListener(listener);}
+ private void action(LinearLayout parent,String text,View.OnClickListener listener){TextView v=new TextView(this);v.setText(text);v.setTextColor(0xFFE5ECE8);v.setTextSize(26);v.setGravity(Gravity.CENTER);parent.addView(v,new LinearLayout.LayoutParams(dp(46),dp(44)));v.setContentDescription(text.equals("↻")?"Odśwież":text.equals("↑")?"Aktualizacje aplikacji":"Ustawienia");v.setOnClickListener(listener);}
  private LinearLayout card(String name){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(12),dp(10),dp(12),dp(12));c.setBackground(rounded(0xFF303A37,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,0,0,dp(9));body.addView(c,p);if(!name.isEmpty())label(c,name,16,true);return c;}
  private TextView small(LinearLayout p,String text,int size){TextView v=label(p,text,size,false);v.setTextColor(0xFFB8C6C1);return v;}
  private ImageView image(int code,boolean day,int width,int height){ImageView i=new ImageView(this);if(code>=0)i.setImageBitmap(WeatherIcon.render(this,code,day));i.setLayoutParams(new LinearLayout.LayoutParams(dp(width),dp(height)));i.setScaleType(ImageView.ScaleType.FIT_CENTER);return i;}
@@ -77,5 +77,6 @@ public class ForecastActivity extends Activity {
  private static double iv(JSONObject d,String k,long ts){JSONObject s=d.optJSONObject(k);if(s==null)return Double.NaN;long step=s.optLong("interval",0);if(step<=0)return Double.NaN;int i=(int)Math.round((ts-s.optLong("first_timestamp"))/(double)step);double v=val(s,"data",i);return Math.abs(v)<1e7?v:Double.NaN;}
  private List<Hour> icmHours(JSONObject d,double lat,double lon)throws Exception{JSONObject s=d.getJSONObject("airtmp_point");JSONArray a=s.getJSONArray("data");long first=s.getLong("first_timestamp"),step=s.getLong("interval");List<Hour> list=new ArrayList<>();IcmWeatherProvider provider=new IcmWeatherProvider(this);JSONObject root=new JSONObject().put("data",d);
  for(int i=0;i<a.length();i++){Hour h=new Hour();h.time=first+i*step;h.temp=a.optDouble(i,Double.NaN);if(!Double.isFinite(h.temp)||Math.abs(h.temp)>100)continue;Weather w=provider.decode(root,h.time,lat,lon);h.code=w.code;h.day=w.day;h.rain=iv(d,"pcpttl_aver",h.time);h.prob=iv(d,"pcpttlprob_point",h.time);h.wind=iv(d,"wind10_sd_true_prev_point",h.time)*3.6;h.humidity=iv(d,"realhum_aver",h.time);h.pressure=iv(d,"slpres_point",h.time)/100;h.cloud=iv(d,"cldtot_aver",h.time)*100;h.gust=iv(d,"wind_gust_max",h.time)*3.6;h.direction=iv(d,"wind10_dr_deg_true_prev_point",h.time);h.feels=iv(d,"wchill_point",h.time);h.visibility=iv(d,"visibl_min",h.time)/1000;list.add(h);}return list;}
+ @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==72&&g.length>0&&g[0]==android.content.pm.PackageManager.PERMISSION_GRANTED){GitHubUpdate.prefs(this).edit().remove("last_check").apply();UpdateWorker.kick(this);}}
  @Override protected void onDestroy(){generation++;io.shutdownNow();super.onDestroy();}
 }

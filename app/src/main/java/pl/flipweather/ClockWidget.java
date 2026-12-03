@@ -44,7 +44,7 @@ public class ClockWidget extends AppWidgetProvider {
  }
  private static void dim(RemoteViews v,int id,float w,float h){v.setViewLayoutWidth(id,w,TypedValue.COMPLEX_UNIT_DIP);v.setViewLayoutHeight(id,h,TypedValue.COMPLEX_UNIT_DIP);}
  private static void size(RemoteViews v,int id,float dp){v.setTextViewTextSize(id,TypedValue.COMPLEX_UNIT_DIP,dp);}
- @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,m,id,m.getAppWidgetOptions(id));WeatherWorker.schedule(c);WeatherWorker.refresh(c);}
+ @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,m,id,m.getAppWidgetOptions(id));WeatherWorker.schedule(c);WeatherWorker.refresh(c);UpdateWorker.kick(c);}
  @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle o){render(c,m,id,o);}
  @Override public void onDisabled(Context c){WorkManager.getInstance(c).cancelUniqueWork("weather-periodic");}
 }

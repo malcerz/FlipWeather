@@ -42,28 +42,43 @@ jobs:
           chmod 600 "$RUNNER_TEMP/release.p12"
           keytool -list -keystore "$RUNNER_TEMP/release.p12" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+      - name: Test release version comparison
+        run: |
+          mkdir -p "$RUNNER_TEMP/version-tests"
+          javac -d "$RUNNER_TEMP/version-tests" app/src/main/java/pl/flipweather/ReleaseVersion.java tests/ReleaseVersionTest.java
+          java -cp "$RUNNER_TEMP/version-tests" pl.flipweather.ReleaseVersionTest
       - name: Compile signed APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle --no-daemon :app:assembleRelease
+      - name: Read APK version
+        run: |
+          VERSION="$(sed -n "s/.*versionName '\([0-9][0-9.]*\)'.*/\1/p" app/build.gradle)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "APK_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APK_NAME=FlipWeather-$VERSION.apk" >> "$GITHUB_ENV"
       - name: Verify APK certificate
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk FlipWeather-0.5.0.apk
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
           EXPECTED="$(keytool -exportcert -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | sha256sum | awk '{print $1}')"
-          ACTUAL="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs FlipWeather-0.5.0.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          ACTUAL="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK_NAME" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           test "$EXPECTED" = "$ACTUAL"
       - uses: actions/upload-artifact@v4
         with:
           name: FlipWeather-APK
-          path: FlipWeather-0.5.0.apk
+          path: ${{ env.APK_NAME }}
       - name: Publish test release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.5.0 >/dev/null 2>&1 || gh release create v0.5.0 --target "$GITHUB_SHA" --title 'Flip Weather 0.5.0' --notes 'Ikony Oxygen, wycentrowana pogoda na dolnej krawędzi klapek, mniejszy minimalny obszar widżetu.' --prerelease
-          gh release upload v0.5.0 FlipWeather-0.5.0.apk --clobber
+          TAG="v$APK_VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists; use a new versionCode and versionName for a new update."
+          else
+            gh release create "$TAG" "$APK_NAME" --target "$GITHUB_SHA" --title "Flip Weather $APK_VERSION" --generate-notes --prerelease
+          fi

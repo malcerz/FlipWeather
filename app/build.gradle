@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'pl.flipweather'
  compileSdk 35
- defaultConfig { applicationId 'pl.flipweather'; minSdk 26; targetSdk 35; versionCode 5; versionName '0.5.0' }
+ defaultConfig { applicationId 'pl.flipweather'; minSdk 26; targetSdk 35; versionCode 6; versionName '0.6.0' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  signingConfigs {
   release {
@@ -16,4 +16,4 @@ android {
  }
  buildTypes { release { minifyEnabled false; signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug } }
 }
-dependencies { implementation 'androidx.work:work-runtime:2.10.0' }
+dependencies { implementation 'androidx.work:work-runtime:2.10.0'; implementation 'androidx.core:core:1.13.1' }
