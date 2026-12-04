@@ -11,7 +11,8 @@ final class BrowserLink {
   Intent generic=new Intent(Intent.ACTION_VIEW,Uri.parse("https://example.com/")).addCategory(Intent.CATEGORY_BROWSABLE);
   Set<String> browsers=new LinkedHashSet<>();
   for(ResolveInfo ri:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER),0))if(ri.activityInfo!=null)browsers.add(ri.activityInfo.packageName);
-  for(ResolveInfo ri:pm.queryIntentActivities(generic,0))if(ri.activityInfo!=null&&ri.handleAllWebDataURI)browsers.add(ri.activityInfo.packageName);
+  // Use public SDK APIs only: a generic web handler has no host restriction.
+  for(ResolveInfo ri:pm.queryIntentActivities(generic,PackageManager.GET_RESOLVED_FILTER))if(ri.activityInfo!=null&&ri.filter!=null&&ri.filter.countDataAuthorities()==0)browsers.add(ri.activityInfo.packageName);
   ResolveInfo chosen=pm.resolveActivity(generic,PackageManager.MATCH_DEFAULT_ONLY);
   Intent target=new Intent(Intent.ACTION_VIEW,Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE);
   try{
