@@ -1,4 +1,4 @@
-# Flip Weather 0.6.0
+# Flip Weather 0.7.0
 
 **[Download APK – Releases](https://github.com/malcerz/FlipWeather/releases)**
 
@@ -12,7 +12,7 @@ Niezależna aplikacja Android (8.0+) z widżetem inspirowanym zegarem klapkowym.
 5. Dotknięcie pogody otwiera prognozę godzinową i dzienną z wiatrem, ciśnieniem, wilgotnością i opadami. Zegar otwiera alarmy, data kalendarz, ustawienia są dostępne w prognozie oraz z ikony aplikacji. Godziny, minuty i data są aktualizowane przez Android TextClock. WorkManager odświeża pogodę co około 30 minut. Przy braku sieci zachowuje ostatni odczyt.
 
 ## Dostawca
-[Open-Meteo](https://open-meteo.com/) – API do użytku niekomercyjnego, prognoza bieżąca i dzienne maks./min. Dostawca otrzymuje współrzędne wybranej lokalizacji. Wyszukiwarka korzysta z geocoding API. Kod WeatherProvider oddziela dostawcę od warstwy widżetu. Eksperymentalny dostawca [ICM / meteo.pl](https://app.meteo.pl/) UM4_60 używa interfejsu JSON, po potwierdzeniu zgody ICM przez użytkownika. Pobiera pełny przebieg tylko po zmianie modelu lub lokalizacji, przechowuje lokalny cache i interpoluje temperaturę godzinową. Dobowe ekstrema z temperatur punktowych, znak ~ oznacza niepełną dobę. Ikony pogody są heurystyczne; klasyfikacja opadów innych niż deszcz nie jest potwierdzona. Obliczenia doby ICM używają strefy Europe/Warsaw. Domyślnie Open-Meteo.
+[Open-Meteo](https://open-meteo.com/) – API do użytku niekomercyjnego, prognoza bieżąca i dzienne maks./min. Dostawca otrzymuje współrzędne wybranej lokalizacji. Wyszukiwarka korzysta z geocoding API. Kod WeatherProvider oddziela dostawcę od warstwy widżetu. Eksperymentalny dostawca [ICM / meteo.pl](https://app.meteo.pl/) UM4_60 używa interfejsu JSON, po potwierdzeniu zgody ICM przez użytkownika. Pobiera pełny przebieg tylko po zmianie modelu lub lokalizacji, przechowuje lokalny cache i interpoluje temperaturę godzinową. Dobowe ekstrema z dostępnych temperatur punktowych, bez tyldy. Ikony pogody są heurystyczne; klasyfikacja opadów innych niż deszcz nie jest potwierdzona. Obliczenia doby ICM używają strefy Europe/Warsaw. Domyślnie Open-Meteo.
 
 ## Budowa
 Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. Polecenie: `gradle :app:assembleRelease`.
@@ -44,3 +44,11 @@ Pełna licencja: [LICENSE.txt](app/src/main/assets/oxygen/LICENSE.txt).
 - Aktualizator wybiera najwyższą liczbową wersję x.y.z z opublikowanym APK, również prerelease. Pomija wersje robocze, starsze i wydania bez APK. Bez tokenu GitHub.
 - Dotknij Pobierz i zainstaluj. Aplikacja weryfikuje rozmiar, SHA-256 jeśli udostępnia GitHub, identyfikator pakietu, wersję i certyfikat podpisu. Android wymaga zezwolenia na instalację z tego źródła oraz potwierdzenia aktualizacji. Bez roota i bez Shizuku.
 - Aby publikować kolejne aktualizacje, zwiększ versionCode i versionName w app/build.gradle; workflow sam wyznaczy nazwę APK i tag. Nie zastępuj już opublikowanych wersji. Podpis musi pozostać ten sam.
+
+## 0.7.0
+- Zakres temperatur maks./min. bez tyldy i znaków stopnia (np. 6/4, -2/-6), w widżecie i nagłówku prognozy.
+- Dotknięcie wiersza źródła pod lokalizacją otwiera listę dostawców. MET Norway Locationforecast 2.0, IMGW ALARO (eksperymentalne, opcjonalny własny token jeśli publiczny dostęp nie działa). Nie mieszamy danych różnych dostawców. Brakujące parametry pozostają niedostępne.
+- MET Norway: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, dane przetworzone. Warunki https://api.met.no/doc/TermsOfService. Identyfikacja klienta, cache Expires/Last-Modified, współrzędne 4 miejsca po przecinku, pobieranie tylko podczas używania aplikacji. Widżet w tle korzysta z ostatniej prognozy. Dla wdrożenia na większą skalę potrzebny cache/proxy serwerowy. Strefa godzinowa MET jest strefą telefonu.
+- IMGW: https://meteo.imgw.pl/api/v1/forecast/fcapi, ALARO; brak niezweryfikowanego tokena w kodzie; dostęp i schemat odpowiedzi wymagają testu na urządzeniu. Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy.
+- Dzielnica z systemowego geokodera dla zapisanych współrzędnych, bez śledzenia GPS w tle. Dzielnica pojawia się tylko jeśli geokoder ją zwróci.
+- Przycisk ICM otwiera /meteogram/{lat},{lon} w przeglądarce; jeśli brak domyślnej, wybór wyłącznie przeglądarek.

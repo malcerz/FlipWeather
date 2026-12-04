@@ -76,7 +76,7 @@ final class IcmWeatherProvider implements WeatherProvider {
   return new Weather(temp,hi,lo,code,isDay(now,lat,lon));
  }
  private static double sample(JSONObject d,String k,long now){try{return new Series(d,k).endpoint(now);}catch(Exception e){return Double.NaN;}}
- private static boolean isDay(long time,double lat,double lon){
+ static boolean isDay(long time,double lat,double lon){
   ZonedDateTime z=Instant.ofEpochSecond(time).atZone(ZoneOffset.UTC);
   double g=2*Math.PI/365*(z.getDayOfYear()-1+(z.getHour()-12)/24.0);
   double eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
