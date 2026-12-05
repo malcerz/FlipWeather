@@ -10,6 +10,7 @@
  </queries>
  <application android:label="Flip Weather" android:icon="@drawable/ic_app" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:supportsRtl="true">
  <activity android:name=".SettingsActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+ <activity android:name=".IcmMeteogramActivity" android:exported="false"/>
  <activity android:name=".ForecastActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar"/>
  <activity android:name=".ShortcutActivity" android:exported="false" android:theme="@android:style/Theme.NoDisplay"/>
  <activity android:name=".UpdateActivity" android:exported="false"/>

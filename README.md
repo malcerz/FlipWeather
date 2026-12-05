@@ -1,4 +1,4 @@
-# Flip Weather 0.7.0
+# Flip Weather 0.8.0
 
 **[Download APK – Releases](https://github.com/malcerz/FlipWeather/releases)**
 
@@ -52,3 +52,6 @@ Pełna licencja: [LICENSE.txt](app/src/main/assets/oxygen/LICENSE.txt).
 - IMGW: https://meteo.imgw.pl/api/v1/forecast/fcapi, ALARO; brak niezweryfikowanego tokena w kodzie; dostęp i schemat odpowiedzi wymagają testu na urządzeniu. Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy.
 - Dzielnica z systemowego geokodera dla zapisanych współrzędnych, bez śledzenia GPS w tle. Dzielnica pojawia się tylko jeśli geokoder ją zwróci.
 - Przycisk ICM otwiera /meteogram/{lat},{lon} w przeglądarce; jeśli brak domyślnej, wybór wyłącznie przeglądarek.
+
+## 0.8.0
+Meteogram ICM wyświetlany natywnie w aplikacji na podstawie zapisanych danych UM4_60 (własna wizualizacja, nie oryginalny obraz ICM). Przycisk Pokaż meteogram, powiększanie, przewijanie, odczyt wartości po dotknięciu, czas polski i oznaczenie nocy. Brakujące serie są pomijane. Odświeżanie wykorzystuje dotychczasowe API i cache; w razie braku sieci można wyświetlić zachowaną prognozę. Korzystanie z danych ICM nadal wymaga odpowiedniej zgody ICM.
