@@ -1,4 +1,4 @@
-# Flip Weather 0.8.0
+# Flip Weather 0.9.0
 
 **[Download APK – Releases](https://github.com/malcerz/FlipWeather/releases)**
 
@@ -55,3 +55,6 @@ Pełna licencja: [LICENSE.txt](app/src/main/assets/oxygen/LICENSE.txt).
 
 ## 0.8.0
 Meteogram ICM wyświetlany natywnie w aplikacji na podstawie zapisanych danych UM4_60 (własna wizualizacja, nie oryginalny obraz ICM). Przycisk Pokaż meteogram, powiększanie, przewijanie, odczyt wartości po dotknięciu, czas polski i oznaczenie nocy. Brakujące serie są pomijane. Odświeżanie wykorzystuje dotychczasowe API i cache; w razie braku sieci można wyświetlić zachowaną prognozę. Korzystanie z danych ICM nadal wymaga odpowiedniej zgody ICM.
+
+## 0.9.0
+Meteogram ICM: osiem zwartych pasm na wspólnej osi czasu, skale po obu stronach, siatka co trzy godziny, lokalny czas u góry i UTC na dole, cieniowanie nocy, kolorowe wypełnienia ciśnienia i wiatru, strzałki kierunku, podstawy i wierzchołki chmur, zachmurzenie i mgła. Wysokość terenu z danych ICM; wschód i zachód wyliczane z lokalizacji dla pierwszego dnia prognozy. Dane z istniejącego cache/API, bez przeglądarki. Dotknięcie wyświetla wszystkie dostępne parametry godziny. Brak danych nie jest zastępowany fikcyjnymi wartościami. Powiększenie i przewijanie nadal dostępne. Własna wizualizacja, nie obraz ICM; bez zakładki map.
